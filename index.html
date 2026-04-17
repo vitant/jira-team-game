@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIRA TEAM 🎮</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, #e94560, #ff6b6b, #feca57);
+            padding: 15px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 span {
+            font-size: 2rem;
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #feca57;
+        }
+        
+        .stat-label {
+            color: #a0a0a0;
+        }
+        
+        /* Team Grid */
+        .team-section {
+            padding: 15px;
+        }
+        
+        .section-title {
+            font-size: 1rem;
+            color: #feca57;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        /* Employee Card */
+        .employee {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .employee:hover {
+            transform: translateY(-5px);
+            border-color: #feca57;
+        }
+        
+        .employee.selected {
+            border-color: #e94560;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        }
+        
+        .employee.action {
+            animation: actionPulse 0.5s;
+        }
+        
+        @keyframes actionPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+        }
+        
+        .avatar-mood {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            font-size: 1rem;
+        }
+        
+        .emp-name {
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+        }
+        
+        .emp-status {
+            font-size: 0.7rem;
+            color: #a0a0a0;
+            min-height: 18px;
+        }
+        
+        .emp-hp {
+            margin-top: 8px;
+            height: 6px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .emp-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            transition: width 0.3s;
+        }
+        
+        /* Mood emojis */
+        .mood-happy { background: linear-gradient(135deg, #4ade80, #22c55e); }
+        .mood-neutral { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+        .mood-angry { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .mood-sad { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
+        .mood-work { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
+        .mood-excited { background: linear-gradient(135deg, #f472b6, #ec4899); }
+        
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-kick { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+        .btn-speed { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+        .btn-pet { background: linear-gradient(135deg, #ec4899, #db2777); color: #fff; }
+        .btn-insult { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; }
+        .btn-coffee { background: linear-gradient(135deg, #78350f, #92400e); color: #fff; }
+        
+        /* Tasks Section */
+        .tasks-section {
+            padding: 15px;
+        }
+        
+        .task-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-item.urgent {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .task-item.done {
+            opacity: 0.5;
+        }
+        
+        .task-name {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+        
+        .task-progress {
+            width: 80px;
+            height: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .task-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #22c55e);
+            transition: width 0.5s;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .task-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            transition: all 0.3s;
+        }
+        
+        .task-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        /* Log */
+        .log-section {
+            padding: 15px;
+        }
+        
+        .log-box {
+            background: rgba(0,0,0,0.4);
+            border-radius: 10px;
+            padding: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+        }
+        
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .log-time {
+            color: #a0a0a0;
+            margin-right: 8px;
+        }
+        
+        /* Reaction Popup */
+        .reaction-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 20px 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            animation: popupIn 0.3s;
+        }
+        
+        @keyframes popupIn {
+            from { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        .reaction-popup.show {
+            display: block;
+        }
+        
+        .reaction-emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        .reaction-text {
+            font-size: 1rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .team-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .actions {
+                gap: 5px;
+            }
+            
+            .action-btn {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* Background decoration */
+        .bg-decoration {
+            position: fixed;
+            font-size: 10rem;
+            opacity: 0.05;
+            z-index: -1;
+        }
+        
+        .bg-decoration:nth-child(1) { top: 10%; left: 5%; }
+        .bg-decoration:nth-child(2) { top: 50%; right: 5%; }
+        .bg-decoration:nth-child(3) { bottom: 10%; left: 30%; }
+    </style>
+</head>
+<body>
+    <div class="bg-decoration">🎮</div>
+    <div class="bg-decoration">👾</div>
+    <div class="bg-decoration">🎯</div>
+    
+    <div class="reaction-popup" id="reactionPopup">
+        <div class="reaction-emoji" id="reactionEmoji">😮</div>
+        <div class="reaction-text" id="reactionText">Реакция!</div>
+    </div>
+    
+    <div class="header">
+        <h1>🎮 JIRA TEAM <span>👾</span></h1>
+        <p style="font-size: 0.8rem; opacity: 0.8;">Управляй командой. Разрушай спринты. Хватай печеньки.</p>
+    </div>
+    
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-value" id="happinessStat">87%</div>
+            <div class="stat-label">😊 Счастье</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="speedStat">65%</div>
+            <div class="stat-label">⚡ Скорость</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="burnoutStat">23%</div>
+            <div class="stat-label">🔥 Выгорание</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="tasksStat">12/47</div>
+            <div class="stat-label">📋 Задачи</div>
+        </div>
+    </div>
+    
+    <div class="actions">
+        <button class="action-btn btn-kick" onclick="doAction('kick')">👊 Пнуть</button>
+        <button class="action-btn btn-speed" onclick="doAction('speed')">⚡ Ускорить</button>
+        <button class="action-btn btn-pet" onclick="doAction('pet')">🤗 Погладить</button>
+        <button class="action-btn btn-insult" onclick="doAction('insult')">😤 Обозвать</button>
+        <button class="action-btn btn-coffee" onclick="doAction('coffee')">☕ Кофе</button>
+    </div>
+    
+    <div class="team-section">
+        <div class="section-title">👥 КОМАНДА РАЗРАБОТКИ</div>
+        <div class="team-grid" id="teamGrid"></div>
+    </div>
+    
+    <div class="tasks-section">
+        <div class="section-title">📋 ЗАДАЧИ JIRA (плагины)</div>
+        <div id="tasksList"></div>
+    </div>
+    
+    <div class="log-section">
+        <div class="section-title">📜 ЛОГ СОБЫТИЙ</div>
+        <div class="log-box" id="logBox"></div>
+    </div>
+    
+    <script>
+        // Employees data
+        const employees = [
+            { id: 'kolya', name: 'Коля', avatar: '👨‍💻', mood: 'happy', hp: 100, tasks: 8, reactions: {
+                kick: { emoji: '😤', text: 'Коля обиделся и ушёл в запой на 3 дня' },
+                speed: { emoji: '🔥', text: 'Коля ускорился! Теперь работает в 2 раза быстрее!' },
+                pet: { emoji: '😊', text: 'Коля радуется! Даёт пять!' },
+                insult: { emoji: '😭', text: 'Коля в шоке. Срочно ищет другую работу...' },
+                coffee: { emoji: '☕', text: 'Коля пьёт кофе и смотрит в окно 40 минут' }
+            }},
+            { id: 'ilya', name: 'Илья', avatar: '🧑‍🎨', mood: 'neutral', hp: 75, tasks: 6, reactions: {
+                kick: { emoji: '😠', text: 'Илья ударил в ответ!' },
+                speed: { emoji: '⚡', text: 'Илья ускорился, но стал орать на всю комнату' },
+                pet: { emoji: '🥰', text: 'Илья доволен и рисует вам сердечко' },
+                insult: { emoji: '🤬', text: 'Илья матерится на армянском' },
+                coffee: { emoji: '😴', text: 'Илья уснул. На 3 часа.' }
+            }},
+            { id: 'denis', name: 'Денис', avatar: '👨‍🔬', mood: 'work', hp: 90, tasks: 12, reactions: {
+                kick: { emoji: '💀', text: 'Денис упал. Поднимается 15 минут.' },
+                speed: { emoji: '🚀', text: 'ДЕНИС ЛЕТИИИТ! Скорость: x10!' },
+                pet: { emoji: '😇', text: 'Денис благословляет вас' },
+                insult: { emoji: '😱', text: 'Денис кричит "Я ВСЁ РАССКАЖУ!"' },
+                coffee: { emoji: '🤪', text: 'Денис на кофеине. Опасно.' }
+            }},
+            { id: 'dasha', name: 'Даша', avatar: '👩‍💻', mood: 'happy', hp: 85, tasks: 7, reactions: {
+                kick: { emoji: '😤', text: 'Даша обиделась и не разговаривает 2 часа' },
+                speed: { emoji: '✨', text: 'Даша работает как фея! Минимум багов!' },
+                pet: { emoji: '🥺', text: 'Даша краснеет и шепчет "спасибо..."' },
+                insult: { emoji: '💢', text: 'Даша написала жалобу в HR' },
+                coffee: { emoji: '😌', text: 'Даша довольна. Чинит баги в хорошем настроении.' }
+            }},
+            { id: 'artem', name: 'Артём', avatar: '🦊', mood: 'excited', hp: 95, tasks: 5, reactions: {
+                kick: { emoji: '🏃', text: 'Артём убежал в туалет и заперся' },
+                speed: { emoji: '💨', text: 'Артём кодит со скоростью света!' },
+                pet: { emoji: '🐺', text: 'Артём виляет хвостом (он лис, да)' },
+                insult: { emoji: '😈', text: 'Артём в режиме "я тебя уничтожу"' },
+                coffee: { emoji: '🎃', text: 'Артём: "Ещё! Ещё кофе!"' }
+            }},
+            { id: 'ksusha', name: 'Ксюша', avatar: '👸', mood: 'neutral', hp: 70, tasks: 4, reactions: {
+                kick: { emoji: '👑', text: 'Ксюша: "Ты на моей территории, смертный!"' },
+                speed: { emoji: '💅', text: 'Ксюша делает 3 дела одновременно, красиво' },
+                pet: { emoji: '😊', text: 'Ксюша улыбается. Это редкость.' },
+                insult: { emoji: '🗡️', text: 'Ксюша готовит план мести. Тихо.' },
+                coffee: { emoji: '☕', text: 'Ксюша: "Это мой третий кофе. Или четвёртый."' }
+            }},
+            { id: 'lesha_ch', name: 'Леша Ч.', avatar: '🤖', mood: 'work', hp: 80, tasks: 9, reactions: {
+                kick: { emoji: '⚙️', text: 'Леша Ч. завис. Перезагрузка...' },
+                speed: { emoji: '🧠', text: 'Леша Ч. в режиме turbo! Код льётся!' },
+                pet: { emoji: '🤖', text: 'Леша Ч. говорит: "Приятно." (робот же)' },
+                insult: { emoji: '🔇', text: 'Леша Ч. обиделся и молчит. Странно.' },
+                coffee: { emoji: '🔋', text: 'Леша Ч. зарядился! +100 к продуктивности!' }
+            }},
+            { id: 'lesha_m', name: 'Леша М.', avatar: '🎸', mood: 'sad', hp: 60, tasks: 3, reactions: {
+                kick: { emoji: '🎸', text: 'Леша М. достаёт гитару и играет грустную песню' },
+                speed: { emoji: '😵', text: 'Леша М. перегружен. Заклинания не помогают.' },
+                pet: { emoji: '🥹', text: 'Леша М. растроган. Обнимает вас.' },
+                insult: { emoji: '💔', text: 'Леша М. в депрессии. Ещё одну - и уволится.' },
+                coffee: { emoji: '🎵', text: 'Леша М. пьёт кофе и напевает' }
+            }}
+        ];
+        
+        // Tasks data
+        const tasks = [
+            { id: 'jpp', name: 'JiraProjectPlanningSystem 2.0', progress: 45, urgent: false },
+            { id: 'prizma', name: 'Призма 💎', progress: 78, urgent: false },
+            { id: 'accelos', name: 'Accelos Integration', progress: 23, urgent: true },
+            { id: 'msp', name: 'MS Project Connector', progress: 92, urgent: false },
+            { id: 'autofix', name: 'AutoFix Plugin', progress: 67, urgent: false },
+            { id: 'timetrack', name: 'TimeTracker Pro', progress: 34, urgent: true }
+        ];
+        
+        let selectedEmployee = null;
+        let selectedTask = null;
+        
+        // Initialize
+        function init() {
+            renderTeam();
+            renderTasks();
+            addLog('🎮 JIRA TEAM запущен! Удачного управления!');
+        }
+        
+        function renderTeam() {
+            const grid = document.getElementById('teamGrid');
+            grid.innerHTML = employees.map(emp => `
+                <div class="employee ${selectedEmployee === emp.id ? 'selected' : ''}" 
+                     onclick="selectEmployee('${emp.id}')" 
+                     id="emp-${emp.id}">
+                    <div class="avatar mood-${emp.mood}">
+                        ${emp.avatar}
+                        <span class="avatar-mood">${getMoodEmoji(emp.mood)}</span>
+                    </div>
+                    <div class="emp-name">${emp.name}</div>
+                    <div class="emp-status" id="status-${emp.id}">${emp.tasks} задач</div>
+                    <div class="emp-hp">
+                        <div class="emp-hp-fill" style="width: ${emp.hp}%" id="hp-${emp.id}"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderTasks() {
+            const list = document.getElementById('tasksList');
+            list.innerHTML = tasks.map(task => `
+                <div class="task-item ${task.urgent ? 'urgent' : ''} ${task.progress >= 100 ? 'done' : ''}">
+                    <div class="task-name">${task.name}</div>
+                    <div class="task-progress">
+                        <div class="task-progress-fill" style="width: ${task.progress}%" id="task-progress-${task.id}"></div>
+                    </div>
+                    <span style="font-size: 0.75rem; color: #a0a0a0; width: 40px;">${task.progress}%</span>
+                    <div class="task-actions">
+                        <button class="task-btn" onclick="taskAction('${task.id}', 'speed')">⚡</button>
+                        <button class="task-btn" onclick="taskAction('${task.id}', 'break')">💥</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function getMoodEmoji(mood) {
+            const moods = {
+                happy: '😄',
+                neutral: '😐',
+                angry: '😠',
+                sad: '😢',
+                work: '💪',
+                excited: '🤩
+            };
+            return moods[mood] || '😐';
+        }
+        
+        function selectEmployee(id) {
+            selectedEmployee = id;
+            renderTeam();
+            addLog(`👆 Выбран: ${employees.find(e => e.id === id).name}`);
+        }
+        
+        function doAction(action) {
+            if (!selectedEmployee) {
+                showReaction('👆', 'Сначала выбери сотрудника!');
+                return;
+            }
+            
+            const emp = employees.find(e => e.id === selectedEmployee);
+            const reaction = emp.reactions[action];
+            
+            // Apply action effects
+            applyActionEffect(emp, action);
+            
+            // Show reaction
+            showReaction(reaction.emoji, reaction.text);
+            
+            // Log
+            const actionNames = {
+                kick: '👊 пнул',
+                speed: '⚡ ускорил',
+                pet: '🤗 погладил',
+                insult: '😤 обозвал',
+                coffee: '☕ напоил кофе'
+            };
+            addLog(`${actionNames[action]} ${emp.name}: ${reaction.emoji}`);
+            
+            // Update UI
+            renderTeam();
+            updateStats();
+        }
+        
+        function applyActionEffect(emp, action) {
+            switch(action) {
+                case 'kick':
+                    emp.hp = Math.max(0, emp.hp - 15);
+                    emp.mood = 'angry';
+                    break;
+                case 'speed':
+                    emp.tasks = Math.max(0, emp.tasks - 1);
+                    emp.mood = 'excited';
+                    break;
+                case 'pet':
+                    emp.hp = Math.min(100, emp.hp + 10);
+                    emp.mood = 'happy';
+                    break;
+                case 'insult':
+                    emp.hp = Math.max(0, emp.hp - 20);
+                    emp.mood = 'sad';
+                    break;
+                case 'coffee':
+                    emp.hp = Math.min(100, emp.hp + 5);
+                    emp.mood = 'neutral';
+                    break;
+            }
+            
+            // Random reactions from others
+            setTimeout(() => {
+                const others = employees.filter(e => e.id !== emp.id);
+                const randomOther = others[Math.floor(Math.random() * others.length)];
+                const reactions = [
+                    { emoji: '👀', text: `${randomOther.name} наблюдает...` },
+                    { emoji: '🤭', text: `${randomOther.name} хихикает` },
+                    { emoji: '😰', text: `${randomOther.name} переживает` },
+                    { emoji: '😏', text: `${randomOther.name} одобряет` },
+                    { emoji: '🚶', text: `${randomOther.name} делает вид что занят` }
+                ];
+                const r = reactions[Math.floor(Math.random() * reactions.length)];
+                addLog(`👀 ${r.text}`);
+            }, 1000);
+        }
+        
+        function taskAction(taskId, action) {
+            const task = tasks.find(t => t.id === taskId);
+            
+            if (action === 'speed') {
+                task.progress = Math.min(100, task.progress + 15);
+                addLog(`⚡ Ускорена задача "${task.name}" +15%`);
+            } else if (action === 'break') {
+                task.progress = Math.max(0, task.progress - 20);
+                addLog(`💥 Сломана задача "${task.name}" -20%`);
+            }
+            
+            renderTasks();
+            updateStats();
+        }
+        
+        function showReaction(emoji, text) {
+            const popup = document.getElementById('reactionPopup');
+            document.getElementById('reactionEmoji').textContent = emoji;
+            document.getElementById('reactionText').textContent = text;
+            popup.classList.add('show');
+            
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 1500);
+        }
+        
+        function addLog(message) {
+            const logBox = document.getElementById('logBox');
+            const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            logBox.innerHTML = `<div class="log-entry"><span class="log-time">[${time}]</span>${message}</div>` + logBox.innerHTML;
+        }
+        
+        function updateStats() {
+            const avgHappiness = Math.round(employees.reduce((s, e) => s + e.hp, 0) / employees.length);
+            const avgSpeed = Math.round(100 - (employees.reduce((s, e) => s + e.tasks, 0) / employees.length * 3));
+            const avgBurnout = Math.round(100 - avgHappiness);
+            const completedTasks = tasks.filter(t => t.progress >= 100).length;
+            
+            document.getElementById('happinessStat').textContent = avgHappiness + '%';
+            document.getElementById('speedStat').textContent = avgSpeed + '%';
+            document.getElementById('burnoutStat').textContent = avgBurnout + '%';
+            document.getElementById('tasksStat').textContent = `${completedTasks}/${tasks.length}`;
+        }
+        
+        init();
+    </script>
+</body>
+</html>
