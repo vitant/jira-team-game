@@ -31,6 +31,50 @@
             font-size: 2rem;
         }
         
+        /* Generation Switcher */
+        .gen-switcher {
+            background: rgba(0,0,0,0.4);
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .gen-btn {
+            padding: 10px 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .gen-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.05);
+        }
+        
+        .gen-btn.active {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            border-color: #e94560;
+            box-shadow: 0 0 20px rgba(233,69,96,0.5);
+        }
+        
+        .gen-btn .year {
+            font-size: 1.1rem;
+            display: block;
+        }
+        
+        .gen-btn .desc {
+            font-size: 0.7rem;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+        
         /* Stats Bar */
         .stats-bar {
             display: flex;
@@ -157,6 +201,8 @@
         .mood-sad { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
         .mood-work { background: linear-gradient(135deg, #a78bfa, #8b5cf6); }
         .mood-excited { background: linear-gradient(135deg, #f472b6, #ec4899); }
+        .mood-chill { background: linear-gradient(135deg, #2dd4bf, #14b8a6); }
+        .mood-mystic { background: linear-gradient(135deg, #a855f7, #7c3aed); }
         
         /* Action Buttons */
         .actions {
@@ -313,6 +359,18 @@
             font-size: 1rem;
         }
         
+        /* Generation Badge */
+        .gen-badge {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            z-index: 100;
+        }
+        
         /* Responsive */
         @media (max-width: 600px) {
             .team-grid {
@@ -326,6 +384,10 @@
             .action-btn {
                 padding: 8px 12px;
                 font-size: 0.75rem;
+            }
+            
+            .gen-btn {
+                padding: 8px 15px;
             }
         }
         
@@ -357,6 +419,21 @@
         <p style="font-size: 0.8rem; opacity: 0.8;">Управляй командой. Разрушай спринты. Хватай печеньки.</p>
     </div>
     
+    <div class="gen-switcher">
+        <button class="gen-btn active" onclick="switchGen('2015')" id="btn-2015">
+            <span class="year">📅 2015</span>
+            <span class="desc">Текущий состав</span>
+        </button>
+        <button class="gen-btn" onclick="switchGen('2020')" id="btn-2020">
+            <span class="year">📅 2020</span>
+            <span class="desc">Без коли и др.</span>
+        </button>
+        <button class="gen-btn" onclick="switchGen('2025')" id="btn-2025">
+            <span class="year">📅 2025</span>
+            <span class="desc">Новое поколение</span>
+        </button>
+    </div>
+    
     <div class="stats-bar">
         <div class="stat">
             <div class="stat-value" id="happinessStat">87%</div>
@@ -385,7 +462,7 @@
     </div>
     
     <div class="team-section">
-        <div class="section-title">👥 КОМАНДА РАЗРАБОТКИ</div>
+        <div class="section-title">👥 КОМАНДА РАЗРАБОТКИ <span id="genLabel">2015</span></div>
         <div class="team-grid" id="teamGrid"></div>
     </div>
     
@@ -400,8 +477,8 @@
     </div>
     
     <script>
-        // Employees data
-        const employees = [
+        // Generation 2015 - Current team
+        const gen2015 = [
             { id: 'kolya', name: 'Коля', avatar: '👨‍💻', mood: 'happy', hp: 100, tasks: 8, reactions: {
                 kick: { emoji: '😤', text: 'Коля обиделся и ушёл в запой на 3 дня' },
                 speed: { emoji: '🔥', text: 'Коля ускорился! Теперь работает в 2 раза быстрее!' },
@@ -459,8 +536,114 @@
                 coffee: { emoji: '🎵', text: 'Леша М. пьёт кофе и напевает' }
             }}
         ];
-        
-        // Tasks data
+
+        // Generation 2020 - Without Kolya, Ilya, Denis. Add Vanya and Zhenya (Durilka)
+        const gen2020 = [
+            { id: 'vanya', name: 'Ваня', avatar: '🦸', mood: 'happy', hp: 88, tasks: 7, reactions: {
+                kick: { emoji: '💪', text: 'Ваня: "Это всё? Давай ещё!"' },
+                speed: { emoji: '⚡', text: 'Ваня входит в поток! Код льётся рекой!' },
+                pet: { emoji: '😎', text: 'Ваня кивает с пониманием' },
+                insult: { emoji: '🤨', text: 'Ваня сделал вид что не услышал' },
+                coffee: { emoji: '🧋', text: 'Ваня пьёт бабл-ти и работает' }
+            }},
+            { id: 'zhenya_dur', name: 'Женя', avatar: '🧙', mood: 'chill', hp: 75, tasks: 6, reactions: {
+                kick: { emoji: '🌬️', text: 'Женя уклоняется как Дурилка!' },
+                speed: { emoji: '🔮', text: 'Женя телепортируется между задачами!' },
+                pet: { emoji: '✨', text: 'Женя медитирует. Гармония.' },
+                insult: { emoji: '🐉', text: 'Женя превращается в дракона! Опасно!' },
+                coffee: { emoji: '🍵', text: 'Женя пьёт травяной чай и философствует' }
+            }},
+            { id: 'dasha', name: 'Даша', avatar: '👩‍💻', mood: 'happy', hp: 85, tasks: 7, reactions: {
+                kick: { emoji: '😤', text: 'Даша обиделась и не разговаривает 2 часа' },
+                speed: { emoji: '✨', text: 'Даша работает как фея! Минимум багов!' },
+                pet: { emoji: '🥺', text: 'Даша краснеет и шепчет "спасибо..."' },
+                insult: { emoji: '💢', text: 'Даша написала жалобу в HR' },
+                coffee: { emoji: '😌', text: 'Даша довольна. Чинит баги в хорошем настроении.' }
+            }},
+            { id: 'artem', name: 'Артём', avatar: '🦊', mood: 'excited', hp: 95, tasks: 5, reactions: {
+                kick: { emoji: '🏃', text: 'Артём убежал в туалет и заперся' },
+                speed: { emoji: '💨', text: 'Артём кодит со скоростью света!' },
+                pet: { emoji: '🐺', text: 'Артём виляет хвостом (он лис, да)' },
+                insult: { emoji: '😈', text: 'Артём в режиме "я тебя уничтожу"' },
+                coffee: { emoji: '🎃', text: 'Артём: "Ещё! Ещё кофе!"' }
+            }},
+            { id: 'ksusha', name: 'Ксюша', avatar: '👸', mood: 'neutral', hp: 70, tasks: 4, reactions: {
+                kick: { emoji: '👑', text: 'Ксюша: "Ты на моей территории, смертный!"' },
+                speed: { emoji: '💅', text: 'Ксюша делает 3 дела одновременно, красиво' },
+                pet: { emoji: '😊', text: 'Ксюша улыбается. Это редкость.' },
+                insult: { emoji: '🗡️', text: 'Ксюша готовит план мести. Тихо.' },
+                coffee: { emoji: '☕', text: 'Ксюша: "Это мой третий кофе. Или четвёртый."' }
+            }},
+            { id: 'lesha_ch', name: 'Леша Ч.', avatar: '🤖', mood: 'work', hp: 80, tasks: 9, reactions: {
+                kick: { emoji: '⚙️', text: 'Леша Ч. завис. Перезагрузка...' },
+                speed: { emoji: '🧠', text: 'Леша Ч. в режиме turbo! Код льётся!' },
+                pet: { emoji: '🤖', text: 'Леша Ч. говорит: "Приятно." (робот же)' },
+                insult: { emoji: '🔇', text: 'Леша Ч. обиделся и молчит. Странно.' },
+                coffee: { emoji: '🔋', text: 'Леша Ч. зарядился! +100 к продуктивности!' }
+            }},
+            { id: 'lesha_m', name: 'Леша М.', avatar: '🎸', mood: 'sad', hp: 60, tasks: 3, reactions: {
+                kick: { emoji: '🎸', text: 'Леша М. достаёт гитару и играет грустную песню' },
+                speed: { emoji: '😵', text: 'Леша М. перегружен. Заклинания не помогают.' },
+                pet: { emoji: '🥹', text: 'Леша М. растроган. Обнимает вас.' },
+                insult: { emoji: '💔', text: 'Леша М. в депрессии. Ещё одну - и уволится.' },
+                coffee: { emoji: '🎵', text: 'Леша М. пьёт кофе и напевает' }
+            }}
+        ];
+
+        // Generation 2025 - New team: Yulia, Zhenya Li, Dasha 2.0, Nikita, Zhanna, Sergey, Pasha
+        const gen2025 = [
+            { id: 'yulia', name: 'Юля', avatar: '🌸', mood: 'excited', hp: 92, tasks: 6, reactions: {
+                kick: { emoji: '🌺', text: 'Юля расцветает! Теперь агрессивнее!' },
+                speed: { emoji: '🌪️', text: 'Юля как ураган! Всё сметает на пути!' },
+                pet: { emoji: '🥰', text: 'Юля обнимает вас крепко-крепко' },
+                insult: { emoji: '🌧️', text: 'Юля грустит. Растаять может...' },
+                coffee: { emoji: '🍓', text: 'Юля пьёт ягодный смузи и чилит' }
+            }},
+            { id: 'zhenya_li', name: 'Женя Ли', avatar: '🎭', mood: 'mystic', hp: 78, tasks: 8, reactions: {
+                kick: { emoji: '🎪', text: 'Женя Ли устраивает цирковое шоу!' },
+                speed: { emoji: '🎯', text: 'Женя Ли никогда не промахивается!' },
+                pet: { emoji: '🦋', text: 'Женя Ли превращается в бабочку...' },
+                insult: { emoji: '🎨', text: 'Женя Ли рисует ваш портрет. Странный.' },
+                coffee: { emoji: '🍵', text: 'Женя Ли дегустирует редкий чай матча' }
+            }},
+            { id: 'dasha2', name: 'Даша 2.0', avatar: '🤖', mood: 'work', hp: 88, tasks: 10, reactions: {
+                kick: { emoji: '⚡', text: 'Даша 2.0 апгрейдится! Теперь версия 2.1!' },
+                speed: { emoji: '🚀', text: 'Даша 2.0: "Загрузка... Готова!"' },
+                pet: { emoji: '💖', text: 'Даша 2.0 показывает вам爱心' },
+                insult: { emoji: '🤖', text: 'Даша 2.0: "Команда не распознана. Повторите."' },
+                coffee: { emoji: '🔌', text: 'Даша 2.0 подключается к розетке...' }
+            }},
+            { id: 'nikita', name: 'Никита', avatar: '🧑‍🎤', mood: 'excited', hp: 95, tasks: 5, reactions: {
+                kick: { emoji: '🎤', text: 'Никита берёт микрофон! рэп-баттл начинается!' },
+                speed: { emoji: '🎵', text: 'Никита ускоряется! Биты перкут!' },
+                pet: { emoji: '😎', text: 'Никита даёт пять! Фирмовый стильно!' },
+                insult: { emoji: '🎶', text: 'Никита читает дисс на вас. Жёстко.' },
+                coffee: { emoji: '🥤', text: 'Никита глушит энергетик и качает код' }
+            }},
+            { id: 'zhanna', name: 'Жанна', avatar: '🐭', mood: 'chill', hp: 70, tasks: 4, reactions: {
+                kick: { emoji: '🧀', text: 'Жанна: "Сыыыр!" ищет что погрызть' },
+                speed: { emoji: '🏃', text: 'Жанна бегает по офису как мышка!' },
+                pet: { emoji: '🐹', text: 'Жанна пищит от счастья!' },
+                insult: { emoji: '😢', text: 'Жанна грустит и прячется в норку' },
+                coffee: { emoji: '🫖', text: 'Жанна пьёт чай с печеньками' }
+            }},
+            { id: 'sergey', name: 'Сергей', avatar: '🦅', mood: 'work', hp: 85, tasks: 9, reactions: {
+                kick: { emoji: '🦅', text: 'Сергей взлетает! Паря над проблемами!' },
+                speed: { emoji: '💨', text: 'Сергей как сокол! Быстрее ветра!' },
+                pet: { emoji: '🪖', text: 'Сергей салютует! Уважение!' },
+                insult: { emoji: '🥶', text: 'Сергей заморозил вас взглядом' },
+                coffee: { emoji: '☕', text: 'Сергей пьёт крепкий кофе как настоящий мужик' }
+            }},
+            { id: 'pasha', name: 'Паша', avatar: '🐻', mood: 'neutral', hp: 80, tasks: 7, reactions: {
+                kick: { emoji: '🐻', text: 'Паша ворчит как медведь. Не будите!' },
+                speed: { emoji: '🌲', text: 'Паша собирает ягоды и работает. Эффективно.' },
+                pet: { emoji: '🍯', text: 'Паша доволен как медведь с мёдом' },
+                insult: { emoji: '😾', text: 'Паша рычит! Опасно!' },
+                coffee: { emoji: '🍺', text: 'Паша: "Нужен перекур. То есть кофе."' }
+            }}
+        ];
+
+        // Tasks data (same for all generations)
         const tasks = [
             { id: 'jpp', name: 'JiraProjectPlanningSystem 2.0', progress: 45, urgent: false },
             { id: 'prizma', name: 'Призма 💎', progress: 78, urgent: false },
@@ -469,10 +652,38 @@
             { id: 'autofix', name: 'AutoFix Plugin', progress: 67, urgent: false },
             { id: 'timetrack', name: 'TimeTracker Pro', progress: 34, urgent: true }
         ];
-        
+
+        let currentGen = '2015';
+        let currentEmployees = [...gen2015];
         let selectedEmployee = null;
         let selectedTask = null;
-        
+
+        // Switch generation
+        function switchGen(gen) {
+            currentGen = gen;
+            
+            // Update buttons
+            document.querySelectorAll('.gen-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + gen).classList.add('active');
+            
+            // Update label
+            document.getElementById('genLabel').textContent = gen;
+            
+            // Switch employees
+            if (gen === '2015') {
+                currentEmployees = [...gen2015];
+            } else if (gen === '2020') {
+                currentEmployees = [...gen2020];
+            } else if (gen === '2025') {
+                currentEmployees = [...gen2025];
+            }
+            
+            selectedEmployee = null;
+            renderTeam();
+            updateStats();
+            addLog('🔄 Поколение ' + gen + ' загружено!');
+        }
+
         // Initialize
         function init() {
             renderTeam();
@@ -482,7 +693,7 @@
         
         function renderTeam() {
             const grid = document.getElementById('teamGrid');
-            grid.innerHTML = employees.map(emp => `
+            grid.innerHTML = currentEmployees.map(emp => `
                 <div class="employee ${selectedEmployee === emp.id ? 'selected' : ''}" 
                      onclick="selectEmployee('${emp.id}')" 
                      id="emp-${emp.id}">
@@ -524,6 +735,8 @@
                 sad: '😢',
                 work: '💪',
                 excited: '🤩',
+                chill: '😌',
+                mystic: '🔮'
             };
             return moods[mood] || '😐';
         }
@@ -531,7 +744,7 @@
         function selectEmployee(id) {
             selectedEmployee = id;
             renderTeam();
-            addLog(`👆 Выбран: ${employees.find(e => e.id === id).name}`);
+            addLog(`👆 Выбран: ${currentEmployees.find(e => e.id === id).name}`);
         }
         
         function doAction(action) {
@@ -540,7 +753,7 @@
                 return;
             }
             
-            const emp = employees.find(e => e.id === selectedEmployee);
+            const emp = currentEmployees.find(e => e.id === selectedEmployee);
             const reaction = emp.reactions[action];
             
             // Apply action effects
@@ -590,7 +803,8 @@
             
             // Random reactions from others
             setTimeout(() => {
-                const others = employees.filter(e => e.id !== emp.id);
+                const others = currentEmployees.filter(e => e.id !== emp.id);
+                if (others.length === 0) return;
                 const randomOther = others[Math.floor(Math.random() * others.length)];
                 const reactions = [
                     { emoji: '👀', text: `${randomOther.name} наблюдает...` },
@@ -637,8 +851,8 @@
         }
         
         function updateStats() {
-            const avgHappiness = Math.round(employees.reduce((s, e) => s + e.hp, 0) / employees.length);
-            const avgSpeed = Math.round(100 - (employees.reduce((s, e) => s + e.tasks, 0) / employees.length * 3));
+            const avgHappiness = Math.round(currentEmployees.reduce((s, e) => s + e.hp, 0) / currentEmployees.length);
+            const avgSpeed = Math.round(100 - (currentEmployees.reduce((s, e) => s + e.tasks, 0) / currentEmployees.length * 3));
             const avgBurnout = Math.round(100 - avgHappiness);
             const completedTasks = tasks.filter(t => t.progress >= 100).length;
             
